@@ -43,6 +43,25 @@
     color:rgba(200,215,235,.4);transition:opacity .7s ease;
   }
   .hint.hide{opacity:0;}
+  .mode-toggle{
+    position:fixed;z-index:4;right:clamp(16px,3vw,36px);
+    bottom:max(48px,calc(env(safe-area-inset-bottom) + 42px));
+    display:flex;align-items:center;gap:10px;
+    min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.16);
+    border-radius:999px;color:rgba(240,247,255,.88);
+    background:rgba(6,12,20,.58);box-shadow:0 10px 36px rgba(0,0,0,.28);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    cursor:pointer;transition:background .25s ease,border-color .25s ease,transform .25s ease;
+  }
+  .mode-toggle:hover{background:rgba(18,31,42,.78);border-color:rgba(255,222,160,.42);transform:translateY(-2px);}
+  .mode-toggle:focus-visible{outline:2px solid rgba(255,222,160,.9);outline-offset:3px;}
+  .mode-toggle .icon{width:8px;height:8px;border-radius:50%;background:#ffd99a;box-shadow:0 0 12px #ffc86a;transition:transform .5s ease,box-shadow .5s ease;}
+  .mode-toggle[aria-pressed="true"] .icon{transform:scale(1.65);box-shadow:0 0 18px #9adfff;}
+  .mode-toggle .label{font-size:12px;letter-spacing:.12em;white-space:nowrap;}
+  @media (max-width:520px){
+    .mode-toggle{right:50%;transform:translateX(50%);}
+    .mode-toggle:hover{transform:translateX(50%) translateY(-2px);}
+  }
 </style>
 </head>
 <body>
@@ -52,7 +71,10 @@
   <h1 class="title">MERRY CHRISTMAS</h1>
   <div class="sub">christmas-tree · <b>v17.6</b></div>
 </div>
-<div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点击换配色</div>
+<button class="mode-toggle" id="modeToggle" type="button" aria-pressed="false" aria-label="切换为粒子散落态">
+  <span class="icon" aria-hidden="true"></span><span class="label">粒子散落</span>
+</button>
+<div class="hint" id="hint">左键拖动旋转 · 滚轮 / Shift 拖动缩放 · 点击换配色</div>
 <script>
 (function () {
   'use strict';
@@ -60,6 +82,7 @@
   var canvas = document.getElementById('scene');
   var ctx = canvas.getContext('2d', { alpha: false });
   var hint = document.getElementById('hint');
+  var modeToggle = document.getElementById('modeToggle');
   var TAU = Math.PI * 2;
 
   var THEMES = [
@@ -84,8 +107,9 @@
   var W = 0, H = 0, DPR = 1, S = 500, CX = 0, CY = 0;
   var themeIdx = 0, sprites = [], bgGrad = null, gndGrad = null;
   var pts = [], snow = [], stars = [];
-  var rotY = 0, rotX = 0.07, zoom = 1, camZ = 2.6;
-  var dragging = false, lastX = 0, lastY = 0, moved = 0, mouseX = 0, mouseY = 0;
+  var rotY = 0, rotX = 0.07, tiltBase = 0.07, zoom = 1, camZ = 2.6;
+  var dragging = false, dragMode = 'rotate', lastX = 0, lastY = 0, moved = 0, mouseX = 0, mouseY = 0;
+  var scatterMix = 0, scatterTarget = 0;
   var lastFrame = 0, running = true;
 
   function rnd() { return Math.random(); }
@@ -226,6 +250,15 @@
         k: 2, s: 1.7 + rnd() * 1.2, p: rnd() * TAU, ci: oc, c: th.light[oc]
       });
     }
+    /* 为每个粒子预生成散落态坐标，切换时在两种形态间平滑插值 */
+    for (i = 0; i < pts.length; i++) {
+      var q = pts[i];
+      var sa = rnd() * TAU;
+      var spread = 0.42 + Math.pow(rnd(), 0.58) * 0.72;
+      q.sx = Math.cos(sa) * spread;
+      q.sy = (rnd() - 0.5) * 1.42;
+      q.sz = Math.sin(sa) * spread * (0.72 + rnd() * 0.48);
+    }
     lastFrame = 0;
   }
 
@@ -251,16 +284,20 @@
     var cy = Math.cos(rotY), sy = Math.sin(rotY);
     var cx = Math.cos(rotX), sx = Math.sin(rotX);
     var f = camZ / zoom;
+    var morph = scatterMix * scatterMix * (3 - 2 * scatterMix);
 
     /* 树叶 */
     ctx.globalCompositeOperation = 'lighter';
     for (i = 0; i < pts.length; i++) {
       var p = pts[i];
       if (p.k !== 0) continue;
-      var x1 = p.x * cy - p.z * sy;
-      var z1 = p.x * sy + p.z * cy;
-      var y1 = p.y * cx - z1 * sx;
-      var z2 = p.y * sx + z1 * cx;
+      var mx = p.x + (p.sx - p.x) * morph;
+      var my = p.y + (p.sy - p.y) * morph;
+      var mz = p.z + (p.sz - p.z) * morph;
+      var x1 = mx * cy - mz * sy;
+      var z1 = mx * sy + mz * cy;
+      var y1 = my * cx - z1 * sx;
+      var z2 = my * sx + z1 * cx;
       var d = f + z2;
       if (d < 0.4) continue;
       var sc = f / d;
@@ -280,10 +317,13 @@
     for (i = 0; i < pts.length; i++) {
       p = pts[i];
       if (p.k === 0) continue;
-      x1 = p.x * cy - p.z * sy;
-      z1 = p.x * sy + p.z * cy;
-      y1 = p.y * cx - z1 * sx;
-      z2 = p.y * sx + z1 * cx;
+      mx = p.x + (p.sx - p.x) * morph;
+      my = p.y + (p.sy - p.y) * morph;
+      mz = p.z + (p.sz - p.z) * morph;
+      x1 = mx * cy - mz * sy;
+      z1 = mx * sy + mz * cy;
+      y1 = my * cx - z1 * sx;
+      z2 = my * sx + z1 * cx;
       d = f + z2;
       if (d < 0.4) continue;
       sc = f / d;
@@ -310,7 +350,7 @@
     var pulse = 0.78 + 0.22 * Math.sin(now * 1.9);
     var starSprite = sprites[sprites.length - 1];
     var sr = S * 0.115 * tsc * pulse;
-    ctx.globalAlpha = 0.95;
+    ctx.globalAlpha = 0.95 * (1 - morph);
     ctx.drawImage(starSprite, topX - sr, topPxY - sr, sr * 2, sr * 2);
 
     ctx.save();
@@ -347,7 +387,8 @@
 
   function step(dt) {
     if (!dragging) rotY += dt * 0.16;
-    rotX += ((0.07 + mouseY * 0.16) - rotX) * Math.min(1, dt * 2.4);
+    if (!dragging) rotX += ((tiltBase + mouseY * 0.08) - rotX) * Math.min(1, dt * 2.4);
+    scatterMix += (scatterTarget - scatterMix) * Math.min(1, dt * 2.1);
     var drift = (0.5 - mouseX) * 0.22;
     for (var i = 0; i < snow.length; i++) {
       var fl = snow[i];
@@ -370,6 +411,7 @@
   /* 交互 */
   function pointerDown(e) {
     dragging = true; moved = 0;
+    dragMode = (e.button === 2 || e.shiftKey) ? 'zoom' : 'rotate';
     lastX = e.clientX; lastY = e.clientY;
     document.body.classList.add('dragging');
     hideHint();
@@ -381,14 +423,19 @@
     var dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
-    rotY += dx * 0.0065;
-    rotX = Math.max(-0.42, Math.min(0.52, rotX + dy * 0.0035));
+    if (dragMode === 'zoom') {
+      zoom = Math.max(0.72, Math.min(1.55, zoom * Math.exp(-dy * 0.008)));
+    } else {
+      rotY += dx * 0.0065;
+      tiltBase = Math.max(-0.42, Math.min(0.52, tiltBase + dy * 0.0035));
+      rotX = tiltBase;
+    }
   }
   function pointerUp() {
     if (!dragging) return;
     dragging = false;
     document.body.classList.remove('dragging');
-    if (moved < 6) cycleTheme();
+    if (moved < 6 && dragMode === 'rotate') cycleTheme();
   }
   function wheel(e) {
     e.preventDefault();
@@ -399,6 +446,14 @@
     var next = (themeIdx + 1) % THEMES.length;
     buildTheme(next);
     buildBackdrop();
+  }
+  function toggleScatter() {
+    scatterTarget = scatterTarget > 0.5 ? 0 : 1;
+    var scattered = scatterTarget === 1;
+    modeToggle.setAttribute('aria-pressed', scattered ? 'true' : 'false');
+    modeToggle.setAttribute('aria-label', scattered ? '切换为圣诞树聚合态' : '切换为粒子散落态');
+    modeToggle.querySelector('.label').textContent = scattered ? '聚合圣诞树' : '粒子散落';
+    hideHint();
   }
   var hintTimer = setTimeout(hideHint, 7000);
   function hideHint() {
@@ -411,6 +466,8 @@
   window.addEventListener('pointerup', pointerUp);
   window.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  modeToggle.addEventListener('click', toggleScatter);
   window.addEventListener('resize', function () { resize(); });
   document.addEventListener('visibilitychange', function () {
     running = !document.hidden;
