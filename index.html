@@ -43,14 +43,87 @@
     color:rgba(200,215,235,.4);transition:opacity .7s ease;
   }
   .hint.hide{opacity:0;}
+  .photo-layer{position:fixed;inset:0;z-index:3;pointer-events:none;perspective:1000px;}
+  .polaroid{
+    position:fixed;left:0;top:0;width:126px;height:158px;padding:8px 8px 28px;
+    border:0;border-radius:3px;background:#f4f0e6;color:#26302b;
+    box-shadow:0 9px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(80,64,44,.12);
+    transform-origin:center;pointer-events:none;cursor:pointer;
+    transition:left .72s cubic-bezier(.22,.8,.22,1),top .72s cubic-bezier(.22,.8,.22,1),
+      transform .72s cubic-bezier(.22,.8,.22,1),opacity .4s ease,filter .4s ease;
+  }
+  .polaroid.front{pointer-events:auto;filter:brightness(1.08);}
+  .polaroid.focused{width:clamp(190px,24vw,260px);height:clamp(238px,30vw,325px);padding:12px 12px 48px;pointer-events:auto;filter:none;}
+  .polaroid:focus-visible{outline:3px solid #ffdc9b;outline-offset:5px;}
+  .photo-image{
+    position:relative;width:100%;height:100%;overflow:hidden;background:var(--photo-bg);
+    box-shadow:inset 0 0 18px rgba(0,0,0,.12);
+  }
+  .photo-image img{width:100%;height:100%;display:block;object-fit:cover;}
+  .photo-image img[src=""]{display:none;}
+  .photo-symbol{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.9);font-size:38px;text-shadow:0 3px 14px rgba(0,0,0,.35);}
+  .photo-image img:not([src=""]) + .photo-symbol{display:none;}
+  .photo-caption{
+    position:absolute;left:8px;right:8px;bottom:7px;overflow:hidden;
+    color:#29322d;font:600 11px/1.25 "KaiTi","STKaiti","PingFang SC",sans-serif;
+    text-align:center;white-space:nowrap;text-overflow:ellipsis;
+  }
+  .focused .photo-caption{left:12px;right:12px;bottom:14px;font-size:clamp(13px,1.3vw,16px);}
+  .wood-clip{
+    position:absolute;z-index:2;left:50%;top:-12px;width:15px;height:34px;
+    border-radius:5px 5px 3px 3px;transform:translateX(-50%) rotate(-4deg);
+    background:linear-gradient(90deg,#8b5c30,#d1a36a 45%,#8a592e);
+    box-shadow:1px 3px 5px rgba(0,0,0,.4),inset 0 0 0 1px rgba(72,40,18,.28);
+  }
+  .wood-clip::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:rgba(66,38,20,.35);}
+  .photo-tools{
+    position:fixed;z-index:12;right:clamp(16px,3vw,36px);bottom:max(18px,env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:8px;
+  }
+  .photo-control,.upload-label{
+    min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;color:rgba(240,247,255,.9);
+    background:rgba(6,12,20,.68);box-shadow:0 8px 26px rgba(0,0,0,.25);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;
+    font:500 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.08em;
+  }
+  .photo-control:hover,.upload-label:hover{border-color:rgba(255,222,160,.42);background:rgba(18,31,42,.86);}
+  .photo-editor{
+    position:fixed;z-index:21;left:50%;bottom:max(22px,env(safe-area-inset-bottom));
+    display:flex;gap:8px;align-items:center;transform:translate(-50%,18px);opacity:0;pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .photo-editor.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+  .photo-editor input[type="text"]{
+    width:min(260px,44vw);height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.18);
+    border-radius:999px;outline:0;color:#f7fbff;background:rgba(6,12,20,.78);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  }
+  .photo-editor input[type="text"]:focus{border-color:rgba(255,222,160,.72);}
+  .upload-label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+  .photos-hidden .polaroid{opacity:0!important;pointer-events:none!important;}
+  @media (max-width:600px){
+    .polaroid{width:100px;height:126px;padding:6px 6px 24px;}
+    .photo-tools{right:50%;transform:translateX(50%);}
+    .photo-editor{width:calc(100% - 24px);justify-content:center;flex-wrap:wrap;}
+    .photo-editor input[type="text"]{width:min(280px,62vw);}
+  }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div class="vignette"></div>
+<div class="photo-layer" id="photoLayer" aria-label="圣诞树照片墙"></div>
 <div class="stage">
   <h1 class="title">MERRY CHRISTMAS</h1>
   <div class="sub">christmas-tree · <b>v17.6</b></div>
+</div>
+<div class="photo-tools">
+  <button class="photo-control" id="photoToggle" type="button" aria-pressed="false">隐藏照片</button>
+</div>
+<div class="photo-editor" id="photoEditor" aria-hidden="true">
+  <label class="upload-label">更换图片<input id="photoFile" type="file" accept="image/*"></label>
+  <input id="captionInput" type="text" maxlength="28" aria-label="照片文字说明" placeholder="输入照片说明">
 </div>
 <div class="hint" id="hint">左键拖动旋转 · 滚轮 / Shift 拖动缩放 · 点击切换聚散</div>
 <script>
@@ -60,6 +133,11 @@
   var canvas = document.getElementById('scene');
   var ctx = canvas.getContext('2d', { alpha: false });
   var hint = document.getElementById('hint');
+  var photoLayer = document.getElementById('photoLayer');
+  var photoToggle = document.getElementById('photoToggle');
+  var photoEditor = document.getElementById('photoEditor');
+  var photoFile = document.getElementById('photoFile');
+  var captionInput = document.getElementById('captionInput');
   var TAU = Math.PI * 2;
 
   var THEMES = [
@@ -75,9 +153,119 @@
   var rotY = 0, rotX = 0.07, tiltBase = 0.07, zoom = 1, camZ = 2.6;
   var dragging = false, dragMode = 'rotate', lastX = 0, lastY = 0, moved = 0, mouseX = 0, mouseY = 0;
   var scatterMix = 0, scatterTarget = 0;
+  var photosVisible = true, focusedPhoto = -1, frontPhoto = -1;
   var lastFrame = 0, running = true;
 
+  var PHOTO_CONFIG = [
+    { caption: '冬日灯火', symbol: '✦', bg: 'linear-gradient(145deg,#6f2f34,#d08b67)' },
+    { caption: '雪夜来信', symbol: '❄', bg: 'linear-gradient(145deg,#315267,#8fb8c8)' },
+    { caption: '温暖相聚', symbol: '♥', bg: 'linear-gradient(145deg,#745136,#d7b274)' },
+    { caption: '平安喜乐', symbol: '☾', bg: 'linear-gradient(145deg,#294c43,#78a88c)' },
+    { caption: '圣诞快乐', symbol: '★', bg: 'linear-gradient(145deg,#742f3a,#d15f5e)' },
+    { caption: '新年如愿', symbol: '✧', bg: 'linear-gradient(145deg,#42395f,#9382b2)' },
+    { caption: '珍藏此刻', symbol: '♡', bg: 'linear-gradient(145deg,#785a38,#d6a85d)' }
+  ];
+  var savedPhotos = loadSavedPhotos();
+  var photoCards = [];
+
   function rnd() { return Math.random(); }
+
+  function loadSavedPhotos() {
+    try { return JSON.parse(localStorage.getItem('christmas-photos-v17.6') || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function savePhotos() {
+    try {
+      localStorage.setItem('christmas-photos-v17.6', JSON.stringify(photoCards.map(function (p) {
+        return { src: p.src || '', caption: p.caption };
+      })));
+    } catch (e) { /* 图片过大时仍保留本次浏览状态 */ }
+  }
+
+  function buildPhotos() {
+    photoLayer.textContent = '';
+    photoCards.length = 0;
+    for (var i = 0; i < PHOTO_CONFIG.length; i++) {
+      var cfg = PHOTO_CONFIG[i], saved = savedPhotos[i] || {};
+      var t = 0.2 + (i / (PHOTO_CONFIG.length - 1)) * 0.72;
+      var a = 0.4 + i * TAU * 0.61;
+      var rad = 0.47 * t;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'polaroid';
+      button.setAttribute('aria-label', '查看照片：' + (saved.caption || cfg.caption));
+      button.innerHTML = '<span class="wood-clip" aria-hidden="true"></span>' +
+        '<span class="photo-image"><img alt=""><span class="photo-symbol">' + cfg.symbol + '</span></span>' +
+        '<span class="photo-caption"></span>';
+      var card = {
+        el: button, img: button.querySelector('img'), captionEl: button.querySelector('.photo-caption'),
+        x: Math.cos(a) * rad, y: 0.58 - t * 1.02, z: Math.sin(a) * rad,
+        tilt: (i % 2 ? 1 : -1) * (3 + (i % 3) * 1.5),
+        src: saved.src || '', caption: saved.caption || cfg.caption, bg: cfg.bg
+      };
+      card.img.src = card.src;
+      card.img.alt = card.caption;
+      card.captionEl.textContent = card.caption;
+      button.style.setProperty('--photo-bg', card.bg);
+      button.dataset.index = i;
+      button.addEventListener('click', photoClick);
+      photoLayer.appendChild(button);
+      photoCards.push(card);
+    }
+  }
+
+  function photoClick(e) {
+    e.stopPropagation();
+    var idx = Number(e.currentTarget.dataset.index);
+    if (focusedPhoto === idx) {
+      closeFocusedPhoto();
+    } else if (focusedPhoto < 0 && idx === frontPhoto) {
+      focusedPhoto = idx;
+      captionInput.value = photoCards[idx].caption;
+      photoEditor.classList.add('show');
+      photoEditor.setAttribute('aria-hidden', 'false');
+      hideHint();
+    }
+  }
+
+  function closeFocusedPhoto() {
+    if (focusedPhoto < 0) return;
+    photoCards[focusedPhoto].el.classList.remove('focused');
+    focusedPhoto = -1;
+    photoEditor.classList.remove('show');
+    photoEditor.setAttribute('aria-hidden', 'true');
+    photoFile.value = '';
+  }
+
+  function updatePhotos(cy, sy, cx, sx, f) {
+    if (!photosVisible) return;
+    var projected = [], bestDepth = -Infinity, best = -1;
+    for (var i = 0; i < photoCards.length; i++) {
+      var p = photoCards[i];
+      var x1 = p.x * cy - p.z * sy;
+      var z1 = p.x * sy + p.z * cy;
+      var y1 = p.y * cx - z1 * sx;
+      var z2 = p.y * sx + z1 * cx;
+      var d = f + z2, sc = f / d;
+      projected.push({ x: CX + x1 * S * sc, y: CY - y1 * S * sc, sc: sc, depth: z2 });
+      if (z2 > bestDepth) { bestDepth = z2; best = i; }
+    }
+    frontPhoto = best;
+    for (i = 0; i < photoCards.length; i++) {
+      p = photoCards[i];
+      var pr = projected[i], focused = i === focusedPhoto;
+      p.el.classList.toggle('front', i === frontPhoto && focusedPhoto < 0);
+      p.el.classList.toggle('focused', focused);
+      p.el.style.left = (focused ? W * 0.5 : pr.x) + 'px';
+      p.el.style.top = (focused ? H * 0.49 : pr.y) + 'px';
+      var scale = focused ? Math.min(1.12, W / 330, H / 430) : Math.max(0.46, Math.min(0.8, pr.sc * 0.62));
+      p.el.style.transform = 'translate(-50%,-50%) rotate(' + (focused ? 0 : p.tilt) + 'deg) scale(' + scale + ')';
+      p.el.style.opacity = focused ? '1' : String(Math.max(0.25, Math.min(1, 0.52 + pr.depth * 1.8)));
+      p.el.style.zIndex = focused ? '20' : String(5 + Math.round((pr.depth + 1) * 10));
+      p.el.setAttribute('aria-hidden', focusedPhoto >= 0 && !focused ? 'true' : 'false');
+    }
+  }
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -250,6 +438,7 @@
     var cx = Math.cos(rotX), sx = Math.sin(rotX);
     var f = camZ / zoom;
     var morph = scatterMix * scatterMix * (3 - 2 * scatterMix);
+    updatePhotos(cy, sy, cx, sx, f);
 
     /* 树叶 */
     ctx.globalCompositeOperation = 'lighter';
@@ -408,6 +597,7 @@
     hideHint();
   }
   function toggleScatter() {
+    if (focusedPhoto >= 0) { closeFocusedPhoto(); return; }
     scatterTarget = scatterTarget > 0.5 ? 0 : 1;
     hideHint();
   }
@@ -423,6 +613,47 @@
   window.addEventListener('pointercancel', pointerUp);
   canvas.addEventListener('wheel', wheel, { passive: false });
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  photoToggle.addEventListener('click', function () {
+    photosVisible = !photosVisible;
+    photoLayer.classList.toggle('photos-hidden', !photosVisible);
+    photoLayer.setAttribute('aria-hidden', photosVisible ? 'false' : 'true');
+    photoToggle.textContent = photosVisible ? '隐藏照片' : '显示照片';
+    photoToggle.setAttribute('aria-pressed', photosVisible ? 'false' : 'true');
+    if (!photosVisible) closeFocusedPhoto();
+  });
+  captionInput.addEventListener('input', function () {
+    if (focusedPhoto < 0) return;
+    var card = photoCards[focusedPhoto];
+    card.caption = captionInput.value.trim() || '未命名照片';
+    card.captionEl.textContent = card.caption;
+    card.img.alt = card.caption;
+    card.el.setAttribute('aria-label', '查看照片：' + card.caption);
+    savePhotos();
+  });
+  photoFile.addEventListener('change', function () {
+    if (focusedPhoto < 0 || !photoFile.files || !photoFile.files[0]) return;
+    var editIdx = focusedPhoto;
+    var file = photoFile.files[0];
+    if (!file.type.match(/^image\//)) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var image = new Image();
+      image.onload = function () {
+        var max = 900, scale = Math.min(1, max / Math.max(image.width, image.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(image.width * scale));
+        c.height = Math.max(1, Math.round(image.height * scale));
+        c.getContext('2d').drawImage(image, 0, 0, c.width, c.height);
+        var card = photoCards[editIdx];
+        if (!card) return;
+        card.src = c.toDataURL('image/jpeg', 0.82);
+        card.img.src = card.src;
+        savePhotos();
+      };
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
   window.addEventListener('resize', function () { resize(); });
   document.addEventListener('visibilitychange', function () {
     running = !document.hidden;
@@ -431,6 +662,7 @@
 
   resize();
   buildTheme(0);
+  buildPhotos();
   buildBackdrop();
   requestAnimationFrame(loop);
 })();
