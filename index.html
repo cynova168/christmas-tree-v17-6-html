@@ -1,535 +1,427 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071611">
-  <meta name="description" content="Christmas Tree v17.6 — 一棵会发光、会下雪、会回应祝福的圣诞树。">
-  <title>Christmas Tree v17.6</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --ink: #fff9e9;
-      --muted: #b9c8bd;
-      --gold: #ffd67a;
-      --red: #ff5b62;
-      --green: #49d18f;
-      --panel: rgba(8, 30, 23, .58);
-      --line: rgba(255, 255, 255, .12);
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body { min-height: 100%; }
-
-    body {
-      margin: 0;
-      overflow-x: hidden;
-      font-family: Inter, ui-rounded, "SF Pro Rounded", "PingFang SC", "Microsoft YaHei", sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(circle at 50% 20%, rgba(32, 112, 75, .3), transparent 32rem),
-        linear-gradient(155deg, #020706 0%, #071611 48%, #020806 100%);
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
-      background-size: 54px 54px;
-      mask-image: linear-gradient(to bottom, #000, transparent 75%);
-    }
-
-    button, input { font: inherit; }
-    button { color: inherit; }
-
-    .snow-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 4;
-    }
-
-    .shell {
-      position: relative;
-      z-index: 2;
-      min-height: 100vh;
-      width: min(1180px, calc(100% - 32px));
-      margin: 0 auto;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 24px 0;
-      gap: 16px;
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-mark {
-      width: 38px;
-      aspect-ratio: 1;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 214, 122, .35);
-      border-radius: 12px;
-      background: rgba(255, 214, 122, .08);
-      color: var(--gold);
-      box-shadow: inset 0 0 18px rgba(255, 214, 122, .08);
-    }
-    .brand strong { display: block; font-size: 14px; letter-spacing: .11em; }
-    .brand span { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      color: var(--muted);
-      font-size: 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 12px;
-      background: rgba(255,255,255,.035);
-      backdrop-filter: blur(14px);
-    }
-    .status i {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 14px var(--green); animation: blink 2.2s ease-in-out infinite;
-    }
-
-    main {
-      display: grid;
-      grid-template-columns: minmax(280px, .82fr) minmax(370px, 1.18fr);
-      align-items: center;
-      gap: clamp(20px, 5vw, 84px);
-      padding: 24px 0 48px;
-    }
-
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      color: var(--gold);
-      text-transform: uppercase;
-      letter-spacing: .18em;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .eyebrow::before { content: ""; width: 34px; height: 1px; background: currentColor; }
-    h1 {
-      font-family: Georgia, "Times New Roman", "Songti SC", serif;
-      font-weight: 400;
-      font-size: clamp(54px, 7.5vw, 102px);
-      line-height: .88;
-      letter-spacing: -.065em;
-      margin: 28px 0 24px;
-      text-wrap: balance;
-    }
-    h1 em { color: var(--gold); font-style: italic; }
-    .intro { max-width: 500px; color: var(--muted); font-size: 15px; line-height: 1.8; }
-
-    .wish-form {
-      display: flex;
-      gap: 10px;
-      max-width: 520px;
-      margin-top: 32px;
-      padding: 7px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      border-radius: 16px;
-      backdrop-filter: blur(18px);
-      box-shadow: 0 20px 70px rgba(0,0,0,.18);
-    }
-    .wish-form input {
-      min-width: 0;
-      flex: 1;
-      border: 0;
-      outline: 0;
-      padding: 10px 12px;
-      background: transparent;
-      color: var(--ink);
-    }
-    .wish-form input::placeholder { color: #7d9185; }
-    .primary {
-      border: 0;
-      border-radius: 11px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 750;
-      cursor: pointer;
-      color: #3c2600;
-      background: linear-gradient(145deg, #ffe5a6, #e9ae42);
-      box-shadow: 0 9px 24px rgba(233, 174, 66, .22);
-      transition: transform .18s ease, filter .18s ease;
-    }
-    .primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
-    .primary:active { transform: translateY(1px); }
-
-    .note { min-height: 22px; margin: 12px 4px 0; color: var(--gold); font-size: 12px; }
-
-    .stage {
-      position: relative;
-      min-height: min(710px, 74vh);
-      display: grid;
-      place-items: center;
-      isolation: isolate;
-    }
-    .stage::before {
-      content: "";
-      position: absolute;
-      width: min(590px, 94%);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(45, 185, 113, .17), transparent 66%);
-      filter: blur(7px);
-      z-index: -2;
-      animation: breathe 5s ease-in-out infinite;
-    }
-    .orbit { position: absolute; border: 1px solid rgba(255,255,255,.07); border-radius: 50%; z-index: -1; }
-    .orbit.one { width: 82%; aspect-ratio: 1; transform: rotateX(68deg) rotateZ(-7deg); }
-    .orbit.two { width: 62%; aspect-ratio: 1; transform: rotateX(70deg) rotateZ(18deg); }
-
-    .tree-wrap {
-      position: relative;
-      width: min(440px, 80vw);
-      height: 590px;
-      display: grid;
-      place-items: end center;
-      filter: drop-shadow(0 24px 38px rgba(0, 0, 0, .38));
-      transform-origin: bottom center;
-    }
-    .star {
-      position: absolute;
-      z-index: 5;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60px;
-      aspect-ratio: 1;
-      clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 56%, 79% 93%, 50% 71%, 21% 93%, 32% 56%, 2% 35%, 39% 35%);
-      background: linear-gradient(135deg, #fff3c4, #f6b82e 66%, #b86c07);
-      filter: drop-shadow(0 0 10px #ffd36e) drop-shadow(0 0 27px rgba(255, 195, 71, .68));
-      animation: starPulse 2.6s ease-in-out infinite;
-    }
-
-    .tree {
-      position: absolute;
-      bottom: 51px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      height: 505px;
-    }
-    .tier {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      clip-path: polygon(50% 0, 98% 100%, 2% 100%);
-      background:
-        repeating-linear-gradient(168deg, rgba(255,255,255,.055) 0 2px, transparent 2px 15px),
-        linear-gradient(122deg, #0a3a28, #0d6b42 46%, #093521);
-      border-radius: 50%;
-      box-shadow: inset -26px 0 38px rgba(0,0,0,.2), inset 16px 0 25px rgba(62, 212, 138, .1);
-    }
-    .tier.t1 { top: 47px; width: 48%; height: 185px; z-index: 3; }
-    .tier.t2 { top: 132px; width: 71%; height: 240px; z-index: 2; }
-    .tier.t3 { top: 242px; width: 96%; height: 252px; z-index: 1; }
-    .trunk {
-      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 52px; height: 70px; border-radius: 8px 8px 4px 4px;
-      background: linear-gradient(90deg, #4c2515, #87512e 48%, #3d1e11);
-    }
-    .garland {
-      position: absolute;
-      z-index: 4;
-      left: 50%;
-      border-bottom: 3px solid rgba(255, 222, 143, .8);
-      border-radius: 50%;
-      filter: drop-shadow(0 0 5px #ffd277);
-      transform: translateX(-50%) rotate(-3deg);
-    }
-    .g1 { width: 54%; height: 115px; top: 95px; }
-    .g2 { width: 76%; height: 130px; top: 210px; transform: translateX(-50%) rotate(3deg); }
-    .g3 { width: 92%; height: 118px; top: 330px; }
-
-    .ornament {
-      position: absolute;
-      z-index: 6;
-      width: var(--size, 16px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background: var(--color, var(--red));
-      box-shadow: inset -4px -5px 7px rgba(0,0,0,.28), inset 3px 3px 6px rgba(255,255,255,.45), 0 0 12px var(--color, var(--red));
-      animation: shimmer var(--speed, 2.4s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-    }
-    .ornament::before { content: ""; position: absolute; width: 38%; height: 24%; left: 31%; top: -18%; border-radius: 2px; background: #d6b66f; }
-
-    .gift {
-      position: absolute;
-      z-index: 8;
-      bottom: 8px;
-      width: var(--w); height: var(--h);
-      border-radius: 4px;
-      background: var(--paper);
-      box-shadow: inset -8px -7px 14px rgba(0,0,0,.15), 0 12px 25px rgba(0,0,0,.25);
-      transform: translateX(var(--x)) rotate(var(--r));
-    }
-    .gift::before { content: ""; position: absolute; left: 43%; top: 0; bottom: 0; width: 14%; background: var(--ribbon); }
-    .gift::after { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 14%; background: var(--ribbon); }
-    .gift.a { --w: 91px; --h: 68px; --x: -120px; --r: -5deg; --paper: #b72d3a; --ribbon: #f2c86d; }
-    .gift.b { --w: 76px; --h: 55px; --x: 33px; --r: 6deg; --paper: #d9bc69; --ribbon: #235d46; }
-    .gift.c { --w: 57px; --h: 47px; --x: 118px; --r: -3deg; --paper: #28664c; --ribbon: #d95459; }
-
-    .ground {
-      position: absolute;
-      bottom: 10px;
-      width: 92%;
-      height: 48px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(235,255,245,.33), rgba(196,230,211,.08) 52%, transparent 72%);
-      filter: blur(4px);
-      z-index: -1;
-    }
-
-    .controls {
-      position: absolute;
-      right: 0;
-      bottom: 38px;
-      display: grid;
-      gap: 9px;
-    }
-    .icon-btn {
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: rgba(5, 19, 14, .62);
-      backdrop-filter: blur(12px);
-      cursor: pointer;
-      transition: background .2s ease, transform .2s ease, color .2s ease;
-    }
-    .icon-btn:hover { background: rgba(255,255,255,.1); transform: translateY(-2px); }
-    .icon-btn.active { color: var(--gold); border-color: rgba(255,214,122,.3); }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 19px 0 26px;
-      border-top: 1px solid var(--line);
-      color: #768b7e;
-      font-size: 11px;
-      letter-spacing: .06em;
-    }
-    footer strong { color: #9eb1a5; }
-
-    .toast {
-      position: fixed;
-      z-index: 20;
-      left: 50%;
-      bottom: 34px;
-      transform: translate(-50%, 18px);
-      opacity: 0;
-      pointer-events: none;
-      max-width: calc(100% - 32px);
-      padding: 12px 17px;
-      border: 1px solid rgba(255, 214, 122, .2);
-      border-radius: 999px;
-      color: var(--ink);
-      background: rgba(6, 24, 17, .88);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 15px 45px rgba(0,0,0,.32);
-      font-size: 13px;
-      transition: .35s ease;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    .celebrate .tree-wrap { animation: celebrate .85s cubic-bezier(.34,1.56,.64,1); }
-    .celebrate .star { filter: drop-shadow(0 0 18px #fff) drop-shadow(0 0 45px #ffd05e); }
-
-    @keyframes blink { 50% { opacity: .45; transform: scale(.75); } }
-    @keyframes breathe { 50% { opacity: .62; transform: scale(1.08); } }
-    @keyframes starPulse { 50% { transform: translateX(-50%) scale(1.08) rotate(5deg); } }
-    @keyframes shimmer { to { filter: brightness(1.45); transform: scale(.9); } }
-    @keyframes celebrate { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-2deg) scale(1.02); } 65% { transform: rotate(2deg) scale(1.03); } }
-
-    @media (max-width: 850px) {
-      .shell { width: min(680px, calc(100% - 28px)); }
-      main { grid-template-columns: 1fr; text-align: center; gap: 6px; padding-top: 36px; }
-      .copy { display: grid; justify-items: center; }
-      .eyebrow::after { content: ""; width: 34px; height: 1px; background: currentColor; }
-      h1 { max-width: 600px; }
-      .stage { min-height: 660px; }
-      .controls { right: 7px; }
-    }
-
-    @media (max-width: 520px) {
-      header { padding-top: 17px; }
-      .brand span, .status span { display: none; }
-      h1 { font-size: clamp(49px, 17vw, 72px); margin-top: 22px; }
-      .intro { font-size: 14px; }
-      .wish-form { width: 100%; flex-direction: column; }
-      .primary { padding: 13px; }
-      .stage { min-height: 560px; }
-      .tree-wrap { width: min(370px, 94vw); height: 520px; transform: scale(.9); }
-      .controls { bottom: 20px; }
-      footer { justify-content: center; text-align: center; }
-      footer span:last-child { display: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#04070c" />
+<meta name="description" content="christmas-tree v17.6 — 粒子圣诞树，拖动旋转、滚轮缩放、点击换配色。" />
+<title>Merry Christmas · christmas-tree v17.6</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:#04070c;}
+  body{
+    overflow:hidden;color:#eaf2ff;cursor:grab;
+    font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;
+  }
+  body.dragging{cursor:grabbing;}
+  #scene{position:fixed;inset:0;display:block;}
+  .vignette{
+    position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(125% 85% at 50% 44%,rgba(0,0,0,0) 38%,rgba(0,0,0,.62) 100%);
+  }
+  .stage{
+    position:fixed;left:0;right:0;top:0;padding:clamp(16px,3.6vh,42px) 20px 0;
+    text-align:center;pointer-events:none;
+  }
+  .title{
+    margin:0;font-weight:300;
+    font-size:clamp(17px,3.2vw,32px);
+    letter-spacing:.32em;text-indent:.32em;color:#fff;
+    text-shadow:0 0 16px rgba(255,214,138,.55),0 0 44px rgba(255,168,80,.26);
+  }
+  .sub{
+    margin-top:.75em;font-size:clamp(10px,1.15vw,12px);
+    letter-spacing:.26em;text-indent:.26em;color:rgba(226,238,255,.5);
+  }
+  .sub b{color:rgba(255,222,160,.92);font-weight:500;}
+  .hint{
+    position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));
+    text-align:center;font-size:12px;letter-spacing:.15em;pointer-events:none;
+    color:rgba(200,215,235,.4);transition:opacity .7s ease;
+  }
+  .hint.hide{opacity:0;}
+</style>
 </head>
 <body>
-  <canvas class="snow-canvas" id="snow" aria-hidden="true"></canvas>
-  <div class="shell">
-    <header>
-      <div class="brand" aria-label="Christmas Tree v17.6">
-        <div class="brand-mark" aria-hidden="true">✦</div>
-        <div><strong>CHRISTMAS TREE</strong><span>INTERACTIVE EDITION · 17.6</span></div>
-      </div>
-      <div class="status"><i aria-hidden="true"></i><span>Christmas spirit online</span></div>
-    </header>
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+<div class="stage">
+  <h1 class="title">MERRY CHRISTMAS</h1>
+  <div class="sub">christmas-tree · <b>v17.6</b></div>
+</div>
+<div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 点击换配色</div>
+<script>
+(function () {
+  'use strict';
 
-    <main>
-      <section class="copy">
-        <div class="eyebrow">Season of wonder</div>
-        <h1>Make a little<br><em>wish.</em></h1>
-        <p class="intro">冬夜很长，灯火很暖。写下一句愿望，让它挂在树梢，和漫天的雪一起慢慢发光。</p>
-        <form class="wish-form" id="wishForm">
-          <input id="wishInput" maxlength="40" autocomplete="off" aria-label="写下你的圣诞愿望" placeholder="今年，我希望……">
-          <button class="primary" type="submit">点亮愿望 ✦</button>
-        </form>
-        <div class="note" id="wishNote" aria-live="polite"></div>
-      </section>
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d', { alpha: false });
+  var hint = document.getElementById('hint');
+  var TAU = Math.PI * 2;
 
-      <section class="stage" id="stage" aria-label="互动圣诞树">
-        <div class="orbit one"></div><div class="orbit two"></div>
-        <div class="tree-wrap">
-          <div class="star" aria-hidden="true"></div>
-          <div class="tree" aria-hidden="true">
-            <div class="trunk"></div>
-            <div class="tier t1"></div><div class="tier t2"></div><div class="tier t3"></div>
-            <div class="garland g1"></div><div class="garland g2"></div><div class="garland g3"></div>
-            <i class="ornament" style="left:46%;top:110px;--color:#ef4c54;--size:18px;--delay:.2s"></i>
-            <i class="ornament" style="left:32%;top:196px;--color:#f4c458;--size:15px;--delay:1s"></i>
-            <i class="ornament" style="left:61%;top:191px;--color:#65cda3;--size:19px;--delay:.6s"></i>
-            <i class="ornament" style="left:22%;top:298px;--color:#d34a5c;--size:19px;--delay:1.4s"></i>
-            <i class="ornament" style="left:49%;top:274px;--color:#f0bd4f;--size:16px;--delay:.4s"></i>
-            <i class="ornament" style="left:70%;top:307px;--color:#e45b60;--size:17px;--delay:1.8s"></i>
-            <i class="ornament" style="left:15%;top:405px;--color:#f2c95d;--size:14px;--delay:.8s"></i>
-            <i class="ornament" style="left:37%;top:390px;--color:#db4b57;--size:20px;--delay:1.2s"></i>
-            <i class="ornament" style="left:61%;top:401px;--color:#6ed6a8;--size:16px;--delay:.1s"></i>
-            <i class="ornament" style="left:79%;top:412px;--color:#efbf4f;--size:19px;--delay:1.5s"></i>
-          </div>
-          <div class="ground"></div>
-          <div class="gift a"></div><div class="gift b"></div><div class="gift c"></div>
-        </div>
-        <div class="controls">
-          <button class="icon-btn active" id="snowToggle" aria-label="切换下雪" title="切换下雪">❄</button>
-          <button class="icon-btn" id="soundToggle" aria-label="切换铃声" title="切换铃声">♫</button>
-        </div>
-      </section>
-    </main>
+  var THEMES = [
+    { name: 'fir', bg: ['#04070c', '#0a1620'],
+      leaf: [[10,62,34],[20,112,60],[42,170,92],[104,232,144]],
+      light: [[255,206,96],[255,84,80],[120,214,255],[255,255,255]],
+      star: [255,232,168], ground: [255,168,80] },
+    { name: 'aurora', bg: ['#04080f', '#071823'],
+      leaf: [[8,60,72],[12,104,124],[26,160,172],[96,244,236]],
+      light: [[150,255,236],[96,182,255],[190,140,255],[255,255,255]],
+      star: [214,250,255], ground: [90,210,255] },
+    { name: 'ember', bg: ['#0a0604', '#1a0d07'],
+      leaf: [[64,32,12],[112,62,18],[162,100,28],[240,172,70]],
+      light: [[255,178,72],[255,104,48],[255,236,180],[255,255,255]],
+      star: [255,222,150], ground: [255,140,60] },
+    { name: 'violet', bg: ['#07040c', '#130a1f'],
+      leaf: [[44,22,70],[70,36,112],[104,58,158],[176,124,238]],
+      light: [[204,156,255],[124,196,255],[255,132,214],[255,255,255]],
+      star: [236,214,255], ground: [172,132,255] }
+  ];
 
-    <footer><span>DESIGNED FOR <strong>QUIET WINTER NIGHTS</strong></span><span>© <span id="year"></span> · V17.6</span></footer>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
+  var W = 0, H = 0, DPR = 1, S = 500, CX = 0, CY = 0;
+  var themeIdx = 0, sprites = [], bgGrad = null, gndGrad = null;
+  var pts = [], snow = [], stars = [];
+  var rotY = 0, rotX = 0.07, zoom = 1, camZ = 2.6;
+  var dragging = false, lastX = 0, lastY = 0, moved = 0, mouseX = 0, mouseY = 0;
+  var lastFrame = 0, running = true;
 
-  <script>
-    const canvas = document.getElementById('snow');
-    const ctx = canvas.getContext('2d');
-    const snowButton = document.getElementById('snowToggle');
-    const soundButton = document.getElementById('soundToggle');
-    const wishForm = document.getElementById('wishForm');
-    const wishInput = document.getElementById('wishInput');
-    const wishNote = document.getElementById('wishNote');
-    const toast = document.getElementById('toast');
-    const stage = document.getElementById('stage');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let flakes = [], snowing = !reducedMotion, soundOn = false, audio;
+  function rnd() { return Math.random(); }
 
-    function resize() {
-      const ratio = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = innerWidth * ratio; canvas.height = innerHeight * ratio;
-      canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      flakes = Array.from({ length: Math.min(150, Math.floor(innerWidth / 9)) }, () => ({
-        x: Math.random() * innerWidth, y: Math.random() * innerHeight,
-        r: Math.random() * 2.4 + .5, v: Math.random() * .7 + .25,
-        sway: Math.random() * .018 + .005, phase: Math.random() * Math.PI * 2
-      }));
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    S = Math.min(W * 0.92, H * 1.02) * 0.56;
+    CX = W * 0.5;
+    CY = H * 0.585;
+    buildBackdrop();
+  }
+
+  function buildBackdrop() {
+    var th = THEMES[themeIdx];
+    bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+    bgGrad.addColorStop(0, th.bg[0]);
+    bgGrad.addColorStop(1, th.bg[1]);
+    var gy = CY + S * 0.5;
+    gndGrad = ctx.createRadialGradient(CX, gy, 0, CX, gy, S * 0.95);
+    var g = th.ground;
+    gndGrad.addColorStop(0, 'rgba(' + g[0] + ',' + g[1] + ',' + g[2] + ',0.30)');
+    gndGrad.addColorStop(0.55, 'rgba(' + g[0] + ',' + g[1] + ',' + g[2] + ',0.07)');
+    gndGrad.addColorStop(1, 'rgba(' + g[0] + ',' + g[1] + ',' + g[2] + ',0)');
+
+    stars.length = 0;
+    var n = Math.round((W * H) / 14000);
+    for (var i = 0; i < n; i++) {
+      stars.push({ x: rnd() * W, y: rnd() * H * 0.92, r: rnd() * 1.1 + 0.25, a: rnd() * 0.5 + 0.15, p: rnd() * TAU });
     }
+    snow.length = 0;
+    var m = Math.round((W * H) / 11000);
+    for (var j = 0; j < m; j++) snow.push(newFlake(true));
+  }
 
-    function drawSnow(time = 0) {
-      ctx.clearRect(0, 0, innerWidth, innerHeight);
-      if (snowing) {
-        ctx.fillStyle = 'rgba(246,255,250,.78)';
-        flakes.forEach(f => {
-          f.y += f.v; f.x += Math.sin(time * f.sway * .06 + f.phase) * .22;
-          if (f.y > innerHeight + 8) { f.y = -8; f.x = Math.random() * innerWidth; }
-          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
-        });
-      }
-      requestAnimationFrame(drawSnow);
-    }
+  function newFlake(anywhere) {
+    var z = rnd();
+    return {
+      x: rnd() * W,
+      y: anywhere ? rnd() * H : -20,
+      z: z,
+      r: 0.7 + z * 2.1,
+      vy: 12 + z * 46,
+      vx: (rnd() - 0.5) * 14 * (0.4 + z),
+      a: 0.18 + z * 0.55,
+      p: rnd() * TAU
+    };
+  }
 
-    function chime() {
-      if (!soundOn) return;
-      audio ||= new (window.AudioContext || window.webkitAudioContext)();
-      const now = audio.currentTime;
-      [523.25, 659.25, 783.99, 1046.5].forEach((frequency, i) => {
-        const oscillator = audio.createOscillator();
-        const gain = audio.createGain();
-        oscillator.type = 'sine'; oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(0, now + i * .11);
-        gain.gain.linearRampToValueAtTime(.055, now + i * .11 + .018);
-        gain.gain.exponentialRampToValueAtTime(.001, now + i * .11 + .7);
-        oscillator.connect(gain).connect(audio.destination);
-        oscillator.start(now + i * .11); oscillator.stop(now + i * .11 + .72);
+  function lerpC(a, b, f) {
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+
+  function leafColor(th, t, u) {
+    var st = th.leaf, f = 0.10 + 0.90 * u, seg = f * (st.length - 1);
+    var i0 = Math.min(st.length - 2, Math.floor(seg));
+    var c = lerpC(st[i0], st[i0 + 1], seg - i0);
+    var d = 0.58 + 0.42 * (1 - t * 0.75);
+    return [c[0] * d | 0, c[1] * d | 0, c[2] * d | 0];
+  }
+
+  function glowSprite(rgb) {
+    var size = 64, c = document.createElement('canvas');
+    c.width = c.height = size;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    var base = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
+    grd.addColorStop(0, 'rgba(' + base + ',1)');
+    grd.addColorStop(0.16, 'rgba(' + base + ',0.48)');
+    grd.addColorStop(0.42, 'rgba(' + base + ',0.12)');
+    grd.addColorStop(1, 'rgba(' + base + ',0)');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, size, size);
+    return c;
+  }
+
+  function buildTheme(idx) {
+    themeIdx = idx;
+    var th = THEMES[idx];
+    sprites = th.light.map(glowSprite);
+    sprites.push(glowSprite(th.star));
+
+    pts.length = 0;
+    var i, t, a, rad, y;
+
+    /* 主体针叶 */
+    for (i = 0; i < 3600; i++) {
+      t = Math.pow(rnd(), 0.62);
+      y = 0.58 - t * 1.02;
+      var tier = Math.sin(t * Math.PI * 7.0);
+      rad = 0.435 * t * (0.74 + 0.26 * Math.pow(rnd(), 0.35)) * (1 + 0.055 * tier);
+      a = rnd() * TAU;
+      pts.push({
+        x: Math.cos(a) * rad, y: y + (rnd() - 0.5) * 0.014, z: Math.sin(a) * rad,
+        k: 0, s: 1.0 + rnd() * 1.5, c: leafColor(th, t, rnd()), p: 0, ci: 0
       });
     }
+    /* 枝干内部补密 */
+    for (i = 0; i < 900; i++) {
+      t = Math.pow(rnd(), 0.5);
+      y = 0.58 - t * 1.02;
+      rad = 0.435 * t * 0.62 * rnd();
+      a = rnd() * TAU;
+      pts.push({
+        x: Math.cos(a) * rad, y: y, z: Math.sin(a) * rad,
+        k: 0, s: 0.9 + rnd() * 1.0, c: leafColor(th, t, rnd() * 0.55), p: 0, ci: 0
+      });
+    }
+    /* 螺旋灯带 */
+    for (i = 0; i < 420; i++) {
+      var s = i / 420;
+      t = 0.05 + s * 0.93;
+      y = 0.58 - t * 1.02;
+      a = s * TAU * 4.6 + 0.6;
+      rad = 0.435 * t * 1.005;
+      var seq = [0, 0, 1, 2, 0, 3, 1, 0];
+      var cidx = seq[i % seq.length];
+      pts.push({
+        x: Math.cos(a) * rad, y: y, z: Math.sin(a) * rad,
+        k: 1, s: 0.85 + rnd() * 0.4, p: rnd() * TAU, ci: cidx, c: th.light[cidx]
+      });
+    }
+    /* 彩色小球 */
+    for (i = 0; i < 78; i++) {
+      t = 0.12 + Math.pow(rnd(), 0.8) * 0.86;
+      y = 0.58 - t * 1.02;
+      a = rnd() * TAU;
+      rad = 0.435 * t * (0.9 + rnd() * 0.1);
+      var oseq = [0, 1, 2, 0, 3, 1];
+      var oc = oseq[i % oseq.length];
+      pts.push({
+        x: Math.cos(a) * rad, y: y, z: Math.sin(a) * rad,
+        k: 2, s: 1.7 + rnd() * 1.2, p: rnd() * TAU, ci: oc, c: th.light[oc]
+      });
+    }
+    lastFrame = 0;
+  }
 
-    function showToast(message) {
-      toast.textContent = message; toast.classList.add('show');
-      clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 2600);
+  function draw() {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 背景星空 */
+    var now = performance.now() * 0.001;
+    for (var i = 0; i < stars.length; i++) {
+      var st = stars[i];
+      var tw = 0.65 + 0.35 * Math.sin(now * 1.6 + st.p);
+      ctx.fillStyle = 'rgba(214,232,255,' + (st.a * tw).toFixed(3) + ')';
+      ctx.fillRect(st.x, st.y, st.r, st.r);
     }
 
-    wishForm.addEventListener('submit', event => {
-      event.preventDefault();
-      const wish = wishInput.value.trim();
-      if (!wish) { wishNote.textContent = '先悄悄告诉我，你的愿望是什么？'; wishInput.focus(); return; }
-      localStorage.setItem('christmas-wish-17.6', wish);
-      wishNote.textContent = `“${wish}” 已经挂上树梢。`;
-      stage.classList.remove('celebrate'); void stage.offsetWidth; stage.classList.add('celebrate');
-      chime(); showToast('愿这份心愿，在新的一年悄悄实现 ✦'); wishInput.value = '';
-    });
+    /* 地面光晕 */
+    ctx.fillStyle = gndGrad;
+    ctx.fillRect(0, 0, W, H);
 
-    snowButton.addEventListener('click', () => {
-      snowing = !snowing; snowButton.classList.toggle('active', snowing);
-      showToast(snowing ? '雪花重新落下了' : '雪暂时停了');
-    });
-    soundButton.addEventListener('click', () => {
-      soundOn = !soundOn; soundButton.classList.toggle('active', soundOn);
-      if (soundOn) { chime(); showToast('圣诞铃声已开启'); } else showToast('铃声已关闭');
-    });
+    var cy = Math.cos(rotY), sy = Math.sin(rotY);
+    var cx = Math.cos(rotX), sx = Math.sin(rotX);
+    var f = camZ / zoom;
 
-    const savedWish = localStorage.getItem('christmas-wish-17.6');
-    if (savedWish) wishNote.textContent = `树梢还记得：“${savedWish}”`;
-    document.getElementById('year').textContent = new Date().getFullYear();
-    addEventListener('resize', resize, { passive: true }); resize(); drawSnow();
-  </script>
+    /* 树叶 */
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (p.k !== 0) continue;
+      var x1 = p.x * cy - p.z * sy;
+      var z1 = p.x * sy + p.z * cy;
+      var y1 = p.y * cx - z1 * sx;
+      var z2 = p.y * sx + z1 * cx;
+      var d = f + z2;
+      if (d < 0.4) continue;
+      var sc = f / d;
+      var px = CX + x1 * S * sc;
+      var py = CY - y1 * S * sc;
+      var sz = p.s * sc * 1.25;
+      if (sz < 0.75) sz = 0.75;
+      var al = 0.30 + 0.34 * (sc - 0.8);
+      if (al > 0.72) al = 0.72;
+      if (al < 0.2) al = 0.2;
+      ctx.fillStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + al.toFixed(3) + ')';
+      ctx.fillRect(px - sz * 0.5, py - sz * 0.5, sz, sz);
+    }
+
+    /* 灯带 + 装饰球 */
+    ctx.globalCompositeOperation = 'lighter';
+    for (i = 0; i < pts.length; i++) {
+      p = pts[i];
+      if (p.k === 0) continue;
+      x1 = p.x * cy - p.z * sy;
+      z1 = p.x * sy + p.z * cy;
+      y1 = p.y * cx - z1 * sx;
+      z2 = p.y * sx + z1 * cx;
+      d = f + z2;
+      if (d < 0.4) continue;
+      sc = f / d;
+      px = CX + x1 * S * sc;
+      py = CY - y1 * S * sc;
+      var tw2 = 0.5 + 0.5 * Math.sin(now * 2.0 + p.p);
+      var dep = 0.5 + 0.5 * sc;
+      var r = p.s * sc * (p.k === 2 ? 6.2 : 2.9);
+      var sp = sprites[p.ci];
+      ctx.globalAlpha = (p.k === 2 ? 0.8 : 0.58) * tw2 * dep;
+      ctx.drawImage(sp, px - r, py - r, r * 2, r * 2);
+      ctx.globalAlpha = Math.min(1, 0.95 * tw2 * dep);
+      ctx.fillStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',1)';
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(0.5, p.s * sc * (p.k === 2 ? 1.5 : 0.7)), 0, TAU);
+      ctx.fill();
+    }
+
+    /* 树顶星 */
+    var topY = 0.60;
+    var ty1 = topY * cx, tz1 = topY * sx;
+    var tsc = f / (f + tz1);
+    var topX = CX + 0 * S * tsc, topPxY = CY - ty1 * S * tsc;
+    var pulse = 0.78 + 0.22 * Math.sin(now * 1.9);
+    var starSprite = sprites[sprites.length - 1];
+    var sr = S * 0.115 * tsc * pulse;
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(starSprite, topX - sr, topPxY - sr, sr * 2, sr * 2);
+
+    ctx.save();
+    ctx.translate(topX, topPxY);
+    ctx.rotate(now * 0.35);
+    for (var k = 0; k < 4; k++) {
+      ctx.rotate(Math.PI / 2);
+      var len = S * (k % 2 ? 0.045 : 0.085) * tsc * pulse;
+      var lg = ctx.createLinearGradient(0, 0, len, 0);
+      lg.addColorStop(0, 'rgba(255,248,214,0.85)');
+      lg.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(0, -1.6);
+      ctx.lineTo(len, 0);
+      ctx.lineTo(0, 1.6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    /* 飘雪 */
+    ctx.globalCompositeOperation = 'source-over';
+    for (i = 0; i < snow.length; i++) {
+      var fl = snow[i];
+      ctx.globalAlpha = fl.a;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(fl.x, fl.y, fl.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function step(dt) {
+    if (!dragging) rotY += dt * 0.16;
+    rotX += ((0.07 + mouseY * 0.16) - rotX) * Math.min(1, dt * 2.4);
+    var drift = (0.5 - mouseX) * 0.22;
+    for (var i = 0; i < snow.length; i++) {
+      var fl = snow[i];
+      fl.y += fl.vy * dt;
+      fl.x += (fl.vx + drift * 20 * fl.z) * dt;
+      fl.p += dt;
+      if (fl.y > H + 12 || fl.x < -30 || fl.x > W + 30) snow[i] = newFlake(false);
+    }
+  }
+
+  function loop(now) {
+    if (!running) return;
+    var dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+    lastFrame = now;
+    step(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* 交互 */
+  function pointerDown(e) {
+    dragging = true; moved = 0;
+    lastX = e.clientX; lastY = e.clientY;
+    document.body.classList.add('dragging');
+    hideHint();
+  }
+  function pointerMove(e) {
+    mouseX = (e.clientX / W) - 0.5;
+    mouseY = (e.clientY / H) - 0.5;
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    rotY += dx * 0.0065;
+    rotX = Math.max(-0.42, Math.min(0.52, rotX + dy * 0.0035));
+  }
+  function pointerUp() {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove('dragging');
+    if (moved < 6) cycleTheme();
+  }
+  function wheel(e) {
+    e.preventDefault();
+    zoom = Math.max(0.72, Math.min(1.55, zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+    hideHint();
+  }
+  function cycleTheme() {
+    var next = (themeIdx + 1) % THEMES.length;
+    buildTheme(next);
+    buildBackdrop();
+  }
+  var hintTimer = setTimeout(hideHint, 7000);
+  function hideHint() {
+    hint.classList.add('hide');
+    clearTimeout(hintTimer);
+  }
+
+  canvas.addEventListener('pointerdown', pointerDown);
+  window.addEventListener('pointermove', pointerMove);
+  window.addEventListener('pointerup', pointerUp);
+  window.addEventListener('pointercancel', pointerUp);
+  canvas.addEventListener('wheel', wheel, { passive: false });
+  window.addEventListener('resize', function () { resize(); });
+  document.addEventListener('visibilitychange', function () {
+    running = !document.hidden;
+    if (running) { lastFrame = 0; requestAnimationFrame(loop); }
+  });
+
+  resize();
+  buildTheme(0);
+  buildBackdrop();
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
