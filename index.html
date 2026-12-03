@@ -44,17 +44,37 @@
   }
   .hint.hide{opacity:0;}
   .photo-layer{position:fixed;inset:0;z-index:3;pointer-events:none;perspective:1000px;}
-  .polaroid{
-    position:fixed;left:0;top:0;width:126px;height:158px;padding:8px 8px 28px;
-    border:0;border-radius:3px;background:#f4f0e6;color:#26302b;
-    box-shadow:0 9px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(80,64,44,.12);
+  .gift-box{
+    position:fixed;left:0;top:0;width:112px;height:96px;
     transform-origin:center;pointer-events:none;cursor:pointer;
     transition:left .72s cubic-bezier(.22,.8,.22,1),top .72s cubic-bezier(.22,.8,.22,1),
       transform .72s cubic-bezier(.22,.8,.22,1),opacity .4s ease,filter .4s ease;
   }
-  .polaroid.front{pointer-events:auto;filter:brightness(1.08);}
-  .polaroid.focused{width:clamp(190px,24vw,260px);height:clamp(238px,30vw,325px);padding:12px 12px 48px;pointer-events:auto;filter:none;}
-  .polaroid:focus-visible{outline:3px solid #ffdc9b;outline-offset:5px;}
+  .gift-box.front{pointer-events:auto;filter:brightness(1.08);}
+  .gift-box.focused{pointer-events:auto;filter:none;}
+  .gift-shell{
+    position:absolute;inset:12px 2px 2px;width:108px;height:82px;padding:0;border:0;border-radius:4px;
+    background:linear-gradient(145deg,var(--gift),var(--gift-dark));
+    box-shadow:0 10px 24px rgba(0,0,0,.42),inset -9px -8px 15px rgba(0,0,0,.14),inset 6px 5px 12px rgba(255,255,255,.1);
+    cursor:pointer;transition:opacity .42s ease,transform .68s cubic-bezier(.22,.8,.22,1);
+  }
+  .gift-shell:focus-visible,.gift-photo:focus-visible,.product-link:focus-visible{outline:3px solid #ffdc9b;outline-offset:4px;}
+  .gift-lid{position:absolute;z-index:3;left:-4px;right:-4px;top:-9px;height:19px;border-radius:4px;background:linear-gradient(145deg,var(--gift),var(--gift-dark));box-shadow:0 4px 7px rgba(0,0,0,.24);transition:transform .65s cubic-bezier(.2,.9,.3,1),opacity .45s ease;}
+  .gift-ribbon-v{position:absolute;z-index:2;left:43%;top:-9px;bottom:0;width:15%;background:var(--ribbon);box-shadow:inset 2px 0 rgba(255,255,255,.18);}
+  .gift-ribbon-h{position:absolute;z-index:2;left:0;right:0;top:38%;height:17%;background:var(--ribbon);box-shadow:inset 0 2px rgba(255,255,255,.16);}
+  .gift-bow,.gift-bow::after{position:absolute;z-index:5;top:-23px;width:29px;height:18px;border:6px solid var(--ribbon);border-radius:50% 50% 45% 50%;content:"";}
+  .gift-bow{left:50%;transform:translateX(-97%) rotate(16deg);}
+  .gift-bow::after{left:20px;top:-6px;transform:rotate(-30deg);}
+  .gift-box.focused .gift-shell{opacity:0;transform:translateY(80px) scale(.45);pointer-events:none;}
+  .gift-box.focused .gift-lid{transform:translateY(-80px) rotate(-12deg);opacity:0;}
+  .gift-photo{
+    position:absolute;left:50%;top:50%;width:230px;height:290px;padding:11px 11px 46px;
+    border:0;border-radius:3px;background:#f4f0e6;color:#26302b;
+    box-shadow:0 20px 58px rgba(0,0,0,.55),inset 0 0 0 1px rgba(80,64,44,.12);
+    opacity:0;pointer-events:none;transform:translate(-50%,-42%) scale(.28) rotate(-7deg);
+    transition:opacity .45s ease,transform .7s cubic-bezier(.22,.9,.22,1);cursor:pointer;
+  }
+  .gift-box.focused .gift-photo{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1) rotate(0);}
   .photo-image{
     position:relative;width:100%;height:100%;overflow:hidden;background:var(--photo-bg);
     box-shadow:inset 0 0 18px rgba(0,0,0,.12);
@@ -64,18 +84,20 @@
   .photo-symbol{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.9);font-size:38px;text-shadow:0 3px 14px rgba(0,0,0,.35);}
   .photo-image img:not([src=""]) + .photo-symbol{display:none;}
   .photo-caption{
-    position:absolute;left:8px;right:8px;bottom:7px;overflow:hidden;
+    position:absolute;left:12px;right:12px;bottom:14px;overflow:hidden;
     color:#29322d;font:600 11px/1.25 "KaiTi","STKaiti","PingFang SC",sans-serif;
     text-align:center;white-space:nowrap;text-overflow:ellipsis;
   }
-  .focused .photo-caption{left:12px;right:12px;bottom:14px;font-size:clamp(13px,1.3vw,16px);}
-  .wood-clip{
-    position:absolute;z-index:2;left:50%;top:-12px;width:15px;height:34px;
-    border-radius:5px 5px 3px 3px;transform:translateX(-50%) rotate(-4deg);
-    background:linear-gradient(90deg,#8b5c30,#d1a36a 45%,#8a592e);
-    box-shadow:1px 3px 5px rgba(0,0,0,.4),inset 0 0 0 1px rgba(72,40,18,.28);
+  .focused .photo-caption{font-size:clamp(13px,1.3vw,16px);}
+  .product-link{
+    position:absolute;z-index:8;left:50%;bottom:-29px;transform:translate(-50%,8px);
+    padding:7px 11px;border:1px solid rgba(255,255,255,.26);border-radius:999px;
+    color:#fff;text-decoration:none;background:rgba(6,12,20,.88);white-space:nowrap;
+    font:500 11px/1 "PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.06em;
+    opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;
   }
-  .wood-clip::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:rgba(66,38,20,.35);}
+  .gift-box.front:hover .product-link,.gift-box.front:focus-within .product-link{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+  .gift-box.focused .product-link{opacity:0!important;pointer-events:none!important;}
   .photo-tools{
     position:fixed;z-index:12;right:clamp(16px,3vw,36px);bottom:max(18px,env(safe-area-inset-bottom));
     display:flex;align-items:center;gap:8px;
@@ -94,19 +116,21 @@
     transition:opacity .3s ease,transform .3s ease;
   }
   .photo-editor.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
-  .photo-editor input[type="text"]{
+  .photo-editor input[type="text"],.photo-editor input[type="url"]{
     width:min(260px,44vw);height:42px;padding:0 14px;border:1px solid rgba(255,255,255,.18);
     border-radius:999px;outline:0;color:#f7fbff;background:rgba(6,12,20,.78);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   }
-  .photo-editor input[type="text"]:focus{border-color:rgba(255,222,160,.72);}
+  .photo-editor input[type="text"]:focus,.photo-editor input[type="url"]:focus{border-color:rgba(255,222,160,.72);}
   .upload-label input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
-  .photos-hidden .polaroid{opacity:0!important;pointer-events:none!important;}
+  .photos-hidden .gift-box{opacity:0!important;pointer-events:none!important;}
   @media (max-width:600px){
-    .polaroid{width:100px;height:126px;padding:6px 6px 24px;}
+    .gift-box{width:96px;height:82px;}
+    .gift-shell{width:92px;height:70px;}
+    .gift-photo{width:200px;height:252px;padding:9px 9px 40px;}
     .photo-tools{right:50%;transform:translateX(50%);}
     .photo-editor{width:calc(100% - 24px);justify-content:center;flex-wrap:wrap;}
-    .photo-editor input[type="text"]{width:min(280px,62vw);}
+    .photo-editor input[type="text"],.photo-editor input[type="url"]{width:min(280px,62vw);}
   }
 </style>
 </head>
@@ -124,6 +148,7 @@
 <div class="photo-editor" id="photoEditor" aria-hidden="true">
   <label class="upload-label">更换图片<input id="photoFile" type="file" accept="image/*"></label>
   <input id="captionInput" type="text" maxlength="28" aria-label="照片文字说明" placeholder="输入照片说明">
+  <input id="productInput" type="url" inputmode="url" aria-label="商品链接" placeholder="粘贴商品链接 https://…">
 </div>
 <div class="hint" id="hint">左键拖动旋转 · 滚轮 / Shift 拖动缩放 · 点击切换聚散</div>
 <script>
@@ -138,6 +163,7 @@
   var photoEditor = document.getElementById('photoEditor');
   var photoFile = document.getElementById('photoFile');
   var captionInput = document.getElementById('captionInput');
+  var productInput = document.getElementById('productInput');
   var TAU = Math.PI * 2;
 
   var THEMES = [
@@ -157,13 +183,13 @@
   var lastFrame = 0, running = true;
 
   var PHOTO_CONFIG = [
-    { caption: '冬日灯火', symbol: '✦', bg: 'linear-gradient(145deg,#6f2f34,#d08b67)' },
-    { caption: '雪夜来信', symbol: '❄', bg: 'linear-gradient(145deg,#315267,#8fb8c8)' },
-    { caption: '温暖相聚', symbol: '♥', bg: 'linear-gradient(145deg,#745136,#d7b274)' },
-    { caption: '平安喜乐', symbol: '☾', bg: 'linear-gradient(145deg,#294c43,#78a88c)' },
-    { caption: '圣诞快乐', symbol: '★', bg: 'linear-gradient(145deg,#742f3a,#d15f5e)' },
-    { caption: '新年如愿', symbol: '✧', bg: 'linear-gradient(145deg,#42395f,#9382b2)' },
-    { caption: '珍藏此刻', symbol: '♡', bg: 'linear-gradient(145deg,#785a38,#d6a85d)' }
+    { caption: '冬日灯火', symbol: '✦', bg: 'linear-gradient(145deg,#6f2f34,#d08b67)', gift: '#a92f3b', giftDark: '#681722', ribbon: '#f1ce79' },
+    { caption: '雪夜来信', symbol: '❄', bg: 'linear-gradient(145deg,#315267,#8fb8c8)', gift: '#2c6680', giftDark: '#173a4c', ribbon: '#e9f1dc' },
+    { caption: '温暖相聚', symbol: '♥', bg: 'linear-gradient(145deg,#745136,#d7b274)', gift: '#be7d35', giftDark: '#71451f', ribbon: '#9e2534' },
+    { caption: '平安喜乐', symbol: '☾', bg: 'linear-gradient(145deg,#294c43,#78a88c)', gift: '#2f7658', giftDark: '#19432f', ribbon: '#efcd78' },
+    { caption: '圣诞快乐', symbol: '★', bg: 'linear-gradient(145deg,#742f3a,#d15f5e)', gift: '#b42d39', giftDark: '#701824', ribbon: '#f4e3b0' },
+    { caption: '新年如愿', symbol: '✧', bg: 'linear-gradient(145deg,#42395f,#9382b2)', gift: '#624b88', giftDark: '#35274e', ribbon: '#d8b65b' },
+    { caption: '珍藏此刻', symbol: '♡', bg: 'linear-gradient(145deg,#785a38,#d6a85d)', gift: '#b7863e', giftDark: '#674922', ribbon: '#275b45' }
   ];
   var savedPhotos = loadSavedPhotos();
   var photoCards = [];
@@ -178,7 +204,7 @@
   function savePhotos() {
     try {
       localStorage.setItem('christmas-photos-v17.6', JSON.stringify(photoCards.map(function (p) {
-        return { src: p.src || '', caption: p.caption };
+        return { src: p.src || '', caption: p.caption, url: p.url || '' };
       })));
     } catch (e) { /* 图片过大时仍保留本次浏览状态 */ }
   }
@@ -191,26 +217,39 @@
       var t = 0.2 + (i / (PHOTO_CONFIG.length - 1)) * 0.72;
       var a = 0.4 + i * TAU * 0.61;
       var rad = 0.47 * t;
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'polaroid';
-      button.setAttribute('aria-label', '查看照片：' + (saved.caption || cfg.caption));
-      button.innerHTML = '<span class="wood-clip" aria-hidden="true"></span>' +
-        '<span class="photo-image"><img alt=""><span class="photo-symbol">' + cfg.symbol + '</span></span>' +
-        '<span class="photo-caption"></span>';
+      var box = document.createElement('div');
+      box.className = 'gift-box';
+      box.innerHTML = '<button class="gift-shell" type="button"><span class="gift-lid"></span>' +
+        '<span class="gift-ribbon-v"></span><span class="gift-ribbon-h"></span><span class="gift-bow"></span></button>' +
+        '<button class="gift-photo" type="button"><span class="photo-image"><img alt=""><span class="photo-symbol">' + cfg.symbol + '</span></span>' +
+        '<span class="photo-caption"></span></button><a class="product-link" target="_blank" rel="noopener noreferrer"></a>';
+      var trigger = box.querySelector('.gift-shell');
+      var photo = box.querySelector('.gift-photo');
+      var productLink = box.querySelector('.product-link');
+      trigger.setAttribute('aria-label', '打开礼盒：' + (saved.caption || cfg.caption));
+      photo.setAttribute('aria-label', '收起照片：' + (saved.caption || cfg.caption));
       var card = {
-        el: button, img: button.querySelector('img'), captionEl: button.querySelector('.photo-caption'),
+        el: box, trigger: trigger, photoEl: photo, productLink: productLink,
+        img: box.querySelector('img'), captionEl: box.querySelector('.photo-caption'),
         x: Math.cos(a) * rad, y: 0.58 - t * 1.02, z: Math.sin(a) * rad,
         tilt: (i % 2 ? 1 : -1) * (3 + (i % 3) * 1.5),
-        src: saved.src || '', caption: saved.caption || cfg.caption, bg: cfg.bg
+        src: saved.src || '', caption: saved.caption || cfg.caption, url: saved.url || '', bg: cfg.bg
       };
       card.img.src = card.src;
       card.img.alt = card.caption;
       card.captionEl.textContent = card.caption;
-      button.style.setProperty('--photo-bg', card.bg);
-      button.dataset.index = i;
-      button.addEventListener('click', photoClick);
-      photoLayer.appendChild(button);
+      box.style.setProperty('--photo-bg', card.bg);
+      box.style.setProperty('--gift', cfg.gift);
+      box.style.setProperty('--gift-dark', cfg.giftDark);
+      box.style.setProperty('--ribbon', cfg.ribbon);
+      trigger.dataset.index = i;
+      photo.dataset.index = i;
+      productLink.dataset.index = i;
+      trigger.addEventListener('click', photoClick);
+      photo.addEventListener('click', photoClick);
+      productLink.addEventListener('click', productLinkClick);
+      updateProductLink(card);
+      photoLayer.appendChild(box);
       photoCards.push(card);
     }
   }
@@ -221,11 +260,40 @@
     if (focusedPhoto === idx) {
       closeFocusedPhoto();
     } else if (focusedPhoto < 0 && idx === frontPhoto) {
-      focusedPhoto = idx;
-      captionInput.value = photoCards[idx].caption;
-      photoEditor.classList.add('show');
-      photoEditor.setAttribute('aria-hidden', 'false');
-      hideHint();
+      openFocusedPhoto(idx);
+    }
+  }
+
+  function openFocusedPhoto(idx) {
+    focusedPhoto = idx;
+    captionInput.value = photoCards[idx].caption;
+    productInput.value = photoCards[idx].url || '';
+    photoEditor.classList.add('show');
+    photoEditor.setAttribute('aria-hidden', 'false');
+    hideHint();
+  }
+
+  function safeProductUrl(value) {
+    try {
+      var parsed = new URL(value);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : '';
+    } catch (e) { return ''; }
+  }
+
+  function updateProductLink(card) {
+    var safe = safeProductUrl(card.url);
+    card.productLink.href = safe || '#';
+    card.productLink.textContent = safe ? '查看商品 ↗' : '添加商品链接';
+    card.productLink.setAttribute('aria-label', safe ? '打开商品链接' : '为此礼盒添加商品链接');
+  }
+
+  function productLinkClick(e) {
+    e.stopPropagation();
+    var idx = Number(e.currentTarget.dataset.index);
+    if (!safeProductUrl(photoCards[idx].url)) {
+      e.preventDefault();
+      if (focusedPhoto < 0 && idx === frontPhoto) openFocusedPhoto(idx);
+      productInput.focus();
     }
   }
 
@@ -236,6 +304,7 @@
     photoEditor.classList.remove('show');
     photoEditor.setAttribute('aria-hidden', 'true');
     photoFile.value = '';
+    productInput.value = '';
   }
 
   function updatePhotos(cy, sy, cx, sx, f) {
@@ -627,7 +696,15 @@
     card.caption = captionInput.value.trim() || '未命名照片';
     card.captionEl.textContent = card.caption;
     card.img.alt = card.caption;
-    card.el.setAttribute('aria-label', '查看照片：' + card.caption);
+    card.trigger.setAttribute('aria-label', '打开礼盒：' + card.caption);
+    card.photoEl.setAttribute('aria-label', '收起照片：' + card.caption);
+    savePhotos();
+  });
+  productInput.addEventListener('input', function () {
+    if (focusedPhoto < 0) return;
+    var card = photoCards[focusedPhoto];
+    card.url = productInput.value.trim();
+    updateProductLink(card);
     savePhotos();
   });
   photoFile.addEventListener('change', function () {
