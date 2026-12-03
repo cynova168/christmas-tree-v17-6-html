@@ -53,20 +53,44 @@
   .gift-box.front{pointer-events:auto;filter:brightness(1.08);}
   .gift-box.focused{pointer-events:auto;filter:none;}
   .gift-shell{
-    position:absolute;inset:12px 2px 2px;width:108px;height:82px;padding:0;border:0;border-radius:4px;
-    background:linear-gradient(145deg,var(--gift),var(--gift-dark));
-    box-shadow:0 10px 24px rgba(0,0,0,.42),inset -9px -8px 15px rgba(0,0,0,.14),inset 6px 5px 12px rgba(255,255,255,.1);
-    cursor:pointer;transition:opacity .42s ease,transform .68s cubic-bezier(.22,.8,.22,1);
+    position:absolute;inset:0;width:112px;height:96px;padding:0;border:0;background:transparent;
+    cursor:pointer;perspective:520px;overflow:visible;
   }
   .gift-shell:focus-visible,.gift-photo:focus-visible,.product-link:focus-visible{outline:3px solid #ffdc9b;outline-offset:4px;}
-  .gift-lid{position:absolute;z-index:3;left:-4px;right:-4px;top:-9px;height:19px;border-radius:4px;background:linear-gradient(145deg,var(--gift),var(--gift-dark));box-shadow:0 4px 7px rgba(0,0,0,.24);transition:transform .65s cubic-bezier(.2,.9,.3,1),opacity .45s ease;}
-  .gift-ribbon-v{position:absolute;z-index:2;left:43%;top:-9px;bottom:0;width:15%;background:var(--ribbon);box-shadow:inset 2px 0 rgba(255,255,255,.18);}
-  .gift-ribbon-h{position:absolute;z-index:2;left:0;right:0;top:38%;height:17%;background:var(--ribbon);box-shadow:inset 0 2px rgba(255,255,255,.16);}
-  .gift-bow,.gift-bow::after{position:absolute;z-index:5;top:-23px;width:29px;height:18px;border:6px solid var(--ribbon);border-radius:50% 50% 45% 50%;content:"";}
-  .gift-bow{left:50%;transform:translateX(-97%) rotate(16deg);}
-  .gift-bow::after{left:20px;top:-6px;transform:rotate(-30deg);}
-  .gift-box.focused .gift-shell{opacity:0;transform:translateY(80px) scale(.45);pointer-events:none;}
-  .gift-box.focused .gift-lid{transform:translateY(-80px) rotate(-12deg);opacity:0;}
+  .gift-cube{
+    position:absolute;left:50%;top:55%;width:92px;height:66px;transform-style:preserve-3d;
+    transform:translate(-50%,-50%) rotateX(-13deg) rotateY(26deg);
+    transition:transform .7s cubic-bezier(.2,.82,.2,1),opacity .4s ease;
+  }
+  .gift-face{position:absolute;left:50%;top:50%;display:block;backface-visibility:hidden;box-sizing:border-box;transition:transform .7s cubic-bezier(.2,.9,.3,1),opacity .38s ease;}
+  .gift-front,.gift-back{
+    width:92px;height:66px;margin:-33px 0 0 -46px;
+    background:linear-gradient(90deg,transparent 41%,var(--ribbon) 41% 58%,transparent 58%),linear-gradient(0deg,transparent 41%,var(--ribbon) 41% 58%,transparent 58%),linear-gradient(145deg,var(--gift),var(--gift-dark));
+    box-shadow:inset -12px -9px 18px rgba(0,0,0,.2),inset 7px 6px 14px rgba(255,255,255,.13);
+  }
+  .gift-front{transform:translateZ(24px);}
+  .gift-back{transform:rotateY(180deg) translateZ(24px);}
+  .gift-left,.gift-right{
+    width:48px;height:66px;margin:-33px 0 0 -24px;
+    background:linear-gradient(90deg,transparent 34%,var(--ribbon) 34% 66%,transparent 66%),linear-gradient(0deg,transparent 41%,var(--ribbon) 41% 58%,transparent 58%),linear-gradient(145deg,var(--gift-dark),var(--gift));
+    box-shadow:inset -8px -7px 14px rgba(0,0,0,.25),inset 5px 5px 10px rgba(255,255,255,.1);
+  }
+  .gift-left{transform:rotateY(-90deg) translateZ(46px);}
+  .gift-right{transform:rotateY(90deg) translateZ(46px);}
+  .gift-top,.gift-bottom{
+    width:92px;height:48px;margin:-24px 0 0 -46px;
+    background:linear-gradient(90deg,transparent 41%,var(--ribbon) 41% 58%,transparent 58%),linear-gradient(0deg,transparent 34%,var(--ribbon) 34% 66%,transparent 66%),linear-gradient(145deg,var(--gift),var(--gift-dark));
+    box-shadow:inset -9px -7px 15px rgba(0,0,0,.18),inset 7px 6px 12px rgba(255,255,255,.16);
+  }
+  .gift-top{transform:rotateX(90deg) translateZ(33px);}
+  .gift-bottom{transform:rotateX(-90deg) translateZ(33px);}
+  .gift-bow,.gift-bow::after{position:absolute;display:block;width:27px;height:17px;border:6px solid var(--ribbon);border-radius:52% 50% 45% 50%;content:"";box-sizing:border-box;}
+  .gift-bow{left:50%;top:50%;transform:translate3d(-29px,-54px,25px) rotate(14deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25));}
+  .gift-bow::after{left:18px;top:-6px;transform:rotate(-29deg);}
+  .gift-box.front:not(.focused):hover .gift-cube,.gift-box.front:not(.focused):focus-within .gift-cube{transform:translate(-50%,-56%) rotateX(-19deg) rotateY(39deg) scale(1.06);}
+  .gift-box.focused .gift-shell{pointer-events:none;}
+  .gift-box.focused .gift-cube{opacity:0;transform:translate(-50%,28%) rotateX(-32deg) rotateY(62deg) scale(.48);}
+  .gift-box.focused .gift-top{transform:rotateX(64deg) translateZ(92px) translateY(-34px);opacity:0;}
   .gift-photo{
     position:absolute;left:50%;top:50%;width:230px;height:290px;padding:11px 11px 46px;
     border:0;border-radius:3px;background:#f4f0e6;color:#26302b;
@@ -126,7 +150,7 @@
   .photos-hidden .gift-box{opacity:0!important;pointer-events:none!important;}
   @media (max-width:600px){
     .gift-box{width:96px;height:82px;}
-    .gift-shell{width:92px;height:70px;}
+    .gift-shell{width:96px;height:82px;transform:scale(.86);transform-origin:center;}
     .gift-photo{width:200px;height:252px;padding:9px 9px 40px;}
     .photo-tools{right:50%;transform:translateX(50%);}
     .photo-editor{width:calc(100% - 24px);justify-content:center;flex-wrap:wrap;}
@@ -219,8 +243,10 @@
       var rad = 0.47 * t;
       var box = document.createElement('div');
       box.className = 'gift-box';
-      box.innerHTML = '<button class="gift-shell" type="button"><span class="gift-lid"></span>' +
-        '<span class="gift-ribbon-v"></span><span class="gift-ribbon-h"></span><span class="gift-bow"></span></button>' +
+      box.innerHTML = '<button class="gift-shell" type="button"><span class="gift-cube" aria-hidden="true">' +
+        '<span class="gift-face gift-front"></span><span class="gift-face gift-back"></span>' +
+        '<span class="gift-face gift-left"></span><span class="gift-face gift-right"></span>' +
+        '<span class="gift-face gift-top"></span><span class="gift-face gift-bottom"></span><span class="gift-bow"></span></span></button>' +
         '<button class="gift-photo" type="button"><span class="photo-image"><img alt=""><span class="photo-symbol">' + cfg.symbol + '</span></span>' +
         '<span class="photo-caption"></span></button><a class="product-link" target="_blank" rel="noopener noreferrer"></a>';
       var trigger = box.querySelector('.gift-shell');
